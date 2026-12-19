@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="chai">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JodDost — 2048 Puzzle | Do ek jaise, ek bada</title>
+<meta name="description" content="JodDost is a free 2048 puzzle game in your browser: slide, merge matching tiles, chase the 2048 tile with undo, themes, best-score saving and swipe controls. No sign-up.">
+<meta name="theme-color" content="#f6ead8">
+<meta property="og:title" content="JodDost — 2048 Puzzle">
+<meta property="og:description" content="Do ek jaise, ek bada. Slide tiles, merge jodiyan, and reach 2048 — undo, themes and best score included.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6ead8'/%3E%3Crect x='8' y='8' width='22' height='22' rx='6' fill='%23e8b04b'/%3E%3Crect x='34' y='8' width='22' height='22' rx='6' fill='%23e8b04b'/%3E%3Crect x='21' y='34' width='22' height='22' rx='6' fill='%23b84a22'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar reveal">
+  <a class="brand" href="#" aria-label="JodDost home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><rect x="6" y="6" width="24" height="24" rx="7" fill="#e8b04b"/><rect x="34" y="6" width="24" height="24" rx="7" fill="#e8b04b"/><rect x="20" y="34" width="24" height="24" rx="7" fill="#b84a22"/></svg>
+    </span>
+    <span class="brand-text"><strong>Jod<em>Dost</em></strong><small>2048 puzzle</small></span>
+  </a>
+  <div class="top-actions">
+    <button id="soundBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Sound on karo" title="Sound">🔇</button>
+    <button id="themeBtn" class="btn btn-ghost" type="button">🎨 <span id="themeName">Chai</span></button>
+    <button id="undoBtn" class="btn btn-ghost" type="button" disabled>↩ Undo</button>
+    <button id="newBtn" class="btn btn-primary" type="button">Naya game</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="layout">
+    <div class="side reveal">
+      <p class="eyebrow">🧩 No sign-up · Best score yahin save · 2 minute ka game, ghanto ka nasha</p>
+      <h1>Do ek jaise,<br><span class="accent-word">ek bada.</span></h1>
+      <p class="sub">Tiles ko slide karo, ek jaise number takrayenge toh jud jayenge — 2+2=4, 4+4=8… <strong>2048</strong> tak pahuncho. Galti ho jaye toh Undo hai, tension nahi.</p>
+
+      <div class="score-row" aria-label="Score">
+        <div class="score-card main-score">
+          <span>Score</span><b id="score">0</b>
+          <i id="scorePop" class="score-pop" aria-hidden="true"></i>
+        </div>
+        <div class="score-card"><span>Best</span><b id="best">0</b></div>
+        <div class="score-card"><span>Moves</span><b id="moves">0</b></div>
+        <div class="score-card"><span>Time</span><b id="time">0:00</b></div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-head"><span>2048 tak ka safar</span><b id="goalLabel">Sabse bada tile: 2</b></div>
+        <div class="goal-track" role="progressbar" aria-label="Progress to 2048 tile" aria-valuemin="0" aria-valuemax="100" aria-valuenow="9" id="goalBarWrap">
+          <div class="goal-fill" id="goalFill"></div>
+        </div>
+        <div class="ladder" id="ladder" aria-hidden="true"></div>
+      </div>
+
+      <div class="how">
+        <div class="how-item"><span aria-hidden="true">⌨️</span><p><b>Keyboard</b><br>Arrow keys ya WASD</p></div>
+        <div class="how-item"><span aria-hidden="true">👆</span><p><b>Phone</b><br>Board par swipe karo</p></div>
+        <div class="how-item"><span aria-hidden="true">🏆</span><p><b>Jeet</b><br>2048 tile banao, phir aage badho</p></div>
+      </div>
+
+      <div class="side-actions">
+        <button id="shareBtn" class="btn btn-soft" type="button">📋 Result copy karo</button>
+        <button id="resetStatsBtn" class="btn btn-ghost" type="button">Stats saaf karo</button>
+      </div>
+      <p class="note" id="statsLine">Abhi tak 0 games · 0 merges · sabse bada tile kabhi: —</p>
+    </div>
+
+    <div class="board-col reveal">
+      <div class="board-frame">
+        <span class="tape tape-l" aria-hidden="true"></span>
+        <span class="tape tape-r" aria-hidden="true"></span>
+        <div class="board" id="board" role="application" tabindex="0"
+             aria-label="2048 board. Use arrow keys, WASD, swipe, or the buttons below to slide tiles.">
+          <div class="cells" id="cells" aria-hidden="true"></div>
+          <div class="tiles" id="tiles" aria-hidden="true"></div>
+          <div class="overlay" id="overlay" hidden>
+            <div class="overlay-card">
+              <p class="overlay-emoji" id="overlayEmoji" aria-hidden="true">🏆</p>
+              <h2 id="overlayTitle">2048 ban gaya!</h2>
+              <p id="overlayText">Kya baat hai. Aage badhna hai ya naya game?</p>
+              <div class="overlay-actions">
+                <button id="keepBtn" class="btn btn-primary" type="button">Aage badho →</button>
+                <button id="overlayNewBtn" class="btn btn-soft" type="button">Naya game</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dpad" aria-label="Slide controls">
+        <span></span>
+        <button type="button" data-dir="up" aria-label="Slide up">↑</button>
+        <span></span>
+        <button type="button" data-dir="left" aria-label="Slide left">←</button>
+        <button type="button" data-dir="down" aria-label="Slide down">↓</button>
+        <button type="button" data-dir="right" aria-label="Slide right">→</button>
+      </div>
+      <p class="board-note">Tip: sabse bade tile ko ek corner mein rakho, aur usi row ko bhara rakho — aadhi jeet wahin hai.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer reveal">
+  <p>JodDost — ek chhota sa puzzle, <span aria-hidden="true">☕</span> chai ke saath best. Game aur best score sirf tumhare browser mein save hote hain.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="script.js"></script>
+</body>
+</html>
