@@ -337,7 +337,7 @@ els.sound.addEventListener("click", () => {
   if (soundOn) blip(520, 0.12);
 });
 $("#shareBtn").addEventListener("click", async () => {
-  const text = "🧩 JodDost 2048 — Score " + fmt(score) + " · sabse bada tile " +
+  const text = "🧩 TileMerge 2048 2048 — Score " + fmt(score) + " · sabse bada tile " +
     fmt(biggestTile() || 2) + " · " + fmt(moves) + " moves · " + fmtTime(seconds) +
     "\nKhel ke dikhao: https://siddhesh3586.github.io/2048-game/";
   try {

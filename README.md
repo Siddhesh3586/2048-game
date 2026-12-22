@@ -1,4 +1,4 @@
-# JodDost — 2048 Puzzle
+# TileMerge 2048 — 2048 Puzzle
 
 "Do ek jaise, ek bada." A free, mobile-first 2048 puzzle game that runs
 entirely in the browser.
